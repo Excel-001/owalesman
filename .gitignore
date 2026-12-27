@@ -1,0 +1,13 @@
+node_modules
+.next
+next-env.d.ts
+*.tsbuildinfo
+.env*
+!.env.example
+/data
+.DS_Store
+# Full-size originals; web versions live in public/
+/IMG_*.JPG
+
+# Private notes, kept off GitHub
+/DESIGN-REFERENCE.md
