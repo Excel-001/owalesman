@@ -5,7 +5,7 @@ import * as act from "@/lib/admin-actions";
 import { all, one } from "@/lib/db";
 import { GROUPS, getSettings } from "@/lib/settings";
 import { METHODS, STATUSES, day, naira, type Order, type OrderStatus } from "@/lib/shared";
-import { categories, collections, orderBy, orders, productById, products, type Named } from "@/lib/store";
+import { categories, collections, orderBy, orders, productById, products, type Named, today } from "@/lib/store";
 import { Check, Do, ImageField } from "./admin";
 import { ProductMedia } from "./ProductMedia";
 import { Extras } from "./checkout";
@@ -21,11 +21,11 @@ const None = ({ children }: { children: React.ReactNode }) => <p className="mute
 export async function Dashboard() {
   const s = await getSettings();
   const n = (await one<Record<string, number>>(`SELECT
-    (SELECT COUNT(*) FROM orders WHERE status = 'pending') AS waiting,
-    (SELECT COUNT(*) FROM orders WHERE status IN ('paid','sewing')) AS making,
-    (SELECT COALESCE(SUM(total), 0) FROM orders WHERE paid_at >= ? AND status != 'cancelled') AS month,
-    (SELECT COUNT(*) FROM bookings WHERE status IN ('new','confirmed') AND date >= date('now')) AS booked,
-    (SELECT COUNT(*) FROM messages WHERE read = 0) AS unread`, [new Date(Date.now() - 30 * 86_400_000).toISOString()]))!;
+    (SELECT COUNT(*)::int FROM orders WHERE status = 'pending') AS waiting,
+    (SELECT COUNT(*)::int FROM orders WHERE status IN ('paid','sewing')) AS making,
+    (SELECT COALESCE(SUM(total), 0)::int FROM orders WHERE paid_at >= ? AND status != 'cancelled') AS month,
+    (SELECT COUNT(*)::int FROM bookings WHERE status IN ('new','confirmed') AND date >= ?) AS booked,
+    (SELECT COUNT(*)::int FROM messages WHERE read = 0) AS unread`, [new Date(Date.now() - 30 * 86_400_000).toISOString(), today()]))!;
   const recent = (await orders()).slice(0, 8);
   const todo = [
     !s.prices_confirmed && ["Replace the placeholder product names and prices, then tick them as confirmed", "/admin/products"],

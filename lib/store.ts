@@ -1,7 +1,6 @@
 import "server-only";
 import { randomBytes, randomInt } from "node:crypto";
-import type { InValue } from "@libsql/client";
-import { all, one, run } from "./db";
+import { all, one, run, type Value } from "./db";
 import { amount, getSettings } from "./settings";
 import type { Order, OrderItem, OrderStatus, Product } from "./shared";
 
@@ -17,7 +16,7 @@ const SORTS: Record<string, string> = { "price-asc": "p.price ASC", "price-desc"
 
 export async function products(f: Filter = {}): Promise<Product[]> {
   const where: string[] = [];
-  const args: InValue[] = [];
+  const args: Value[] = [];
   if (!f.drafts) where.push("p.status != 'draft'");
   if (f.category) where.push("c.slug = ?"), args.push(f.category);
   if (f.collection) where.push("k.slug = ?"), args.push(f.collection);
@@ -46,12 +45,12 @@ export async function productById(id: number) {
 }
 
 export type Named = { id: number; slug: string; name: string; sort: number; show_home?: number; n: number };
-export const categories = () => all<Named>(`SELECT c.*, (SELECT COUNT(*) FROM products p WHERE p.category_id = c.id AND p.status != 'draft') AS n FROM categories c ORDER BY sort, id`);
-export const collections = () => all<Named>(`SELECT c.*, (SELECT COUNT(*) FROM products p WHERE p.collection_id = c.id AND p.status != 'draft') AS n FROM collections c ORDER BY sort, id`);
+export const categories = () => all<Named>(`SELECT c.*, (SELECT COUNT(*) FROM products p WHERE p.category_id = c.id AND p.status != 'draft')::int AS n FROM categories c ORDER BY sort, id`);
+export const collections = () => all<Named>(`SELECT c.*, (SELECT COUNT(*) FROM products p WHERE p.collection_id = c.id AND p.status != 'draft')::int AS n FROM collections c ORDER BY sort, id`);
 
 type RawOrder = Omit<Order, "items"> & { items: string };
 const parseOrder = (r: RawOrder): Order => ({ ...r, items: JSON.parse(r.items) as OrderItem[] });
-export async function orderBy(column: "id" | "ref" | "token", value: InValue) {
+export async function orderBy(column: "id" | "ref" | "token", value: Value) {
   const row = await one<RawOrder>(`SELECT * FROM orders WHERE ${column} = ?`, [value]);
   return row && parseOrder(row);
 }

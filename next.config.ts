@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const config: NextConfig = {
-  serverExternalPackages: ["@libsql/client", "libsql", "sharp"],
+  serverExternalPackages: ["sharp"],
   turbopack: { root: __dirname },
   images: {
     localPatterns: [{ pathname: "/products/**" }, { pathname: "/hero/**" }, { pathname: "/media/**" }],

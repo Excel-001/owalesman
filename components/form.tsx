@@ -1,7 +1,8 @@
 "use client";
 
-import { createContext, useActionState, useContext, useEffect, useId, useRef, startTransition, type ReactNode } from "react";
+import { createContext, useActionState, useContext, useEffect, useId, useRef, useState, startTransition, type ReactNode } from "react";
 import { clearBag } from "./bag";
+import { Icon } from "./icons";
 import type { State } from "@/lib/shared";
 
 const FormContext = createContext<{ state: State; pending: boolean }>({ state: null, pending: false });
@@ -50,15 +51,24 @@ type FieldProps = {
   name: string; label: string; help?: string; as?: "input" | "textarea" | "select"; children?: ReactNode; optional?: boolean;
 } & Omit<React.InputHTMLAttributes<HTMLInputElement>, "name"> & { rows?: number };
 
+/** One labelled input with its help or error text. Password fields also get a button to show what was typed. */
 export function Field({ name, label, help, as = "input", children, optional, className, ...rest }: FieldProps) {
   const id = useId();
+  const [shown, setShown] = useState(false);
   const error = useFormState().state?.errors?.[name];
   const props = { id, name, "aria-invalid": error ? true : undefined, "aria-describedby": error || help ? `${id}-d` : undefined, ...rest } as Record<string, unknown>;
   const Tag = as as "input";
   return (
     <div className={`field ${className ?? ""}`}>
       <label htmlFor={id}>{label}{optional && <span> (optional)</span>}</label>
-      {as === "input" ? <Tag {...props} /> : <Tag {...props}>{children}</Tag>}
+      {rest.type === "password" ? (
+        <div className="password">
+          <input {...props} type={shown ? "text" : "password"} autoCapitalize="none" autoCorrect="off" spellCheck={false} />
+          <button type="button" aria-label={`Show ${label.toLowerCase()}`} aria-pressed={shown} title={shown ? "Hide" : "Show"} onClick={() => setShown(!shown)}>
+            <Icon name={shown ? "eyeOff" : "eye"} />
+          </button>
+        </div>
+      ) : as === "input" ? <Tag {...props} /> : <Tag {...props}>{children}</Tag>}
       {(error || help) && <small id={`${id}-d`} className={error ? "error" : undefined}>{error ?? help}</small>}
     </div>
   );

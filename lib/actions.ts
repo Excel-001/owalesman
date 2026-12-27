@@ -31,7 +31,7 @@ export async function subscribe(_: State, form: FormData): Promise<State> {
   const parsed = email.safeParse(form.get("email"));
   if (!parsed.success) return { message: "Enter a valid email address." };
   if (!(await limit("subscribe", 5))) return BUSY;
-  await run("INSERT OR IGNORE INTO subscribers (email, created_at) VALUES (?, ?)", [parsed.data, new Date().toISOString()]);
+  await run("INSERT INTO subscribers (email, created_at) VALUES (?, ?) ON CONFLICT DO NOTHING", [parsed.data, new Date().toISOString()]);
   return { ok: true, message: "You are on the list." };
 }
 
@@ -71,7 +71,7 @@ export async function book(_: State, form: FormData): Promise<State> {
   if (!(await freeTimes(b.date)).includes(b.time)) return gone;
   const ref = `B-${code(6)}`;
   // The slot index rejects a second booking for the same time.
-  const saved = await run("INSERT OR IGNORE INTO bookings (ref, type, mode, name, email, phone, date, time, note, created_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
+  const saved = await run("INSERT INTO bookings (ref, type, mode, name, email, phone, date, time, note, created_at) VALUES (?,?,?,?,?,?,?,?,?,?) ON CONFLICT DO NOTHING",
     [ref, b.type, b.mode, b.name, b.email, b.phone, b.date, b.time, b.note, new Date().toISOString()]);
   if (!saved.rowsAffected) return gone;
   return { ok: true, message: `Your session is requested for ${b.date} at ${b.time} (Nigeria time). Your reference is ${ref}. We will contact you to confirm.` };

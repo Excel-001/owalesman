@@ -3,8 +3,10 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { checkPassword, clientIp, endSession, passwordIsSet, requireAdmin, startSession } from "./auth";
-import { allow, one, run } from "./db";
+import { clientIp, isAdminEmail, requireAdmin } from "./auth";
+import { siteUrl } from "./seo";
+import { supabase } from "./supabase";
+import { allow, isDuplicate, one, run } from "./db";
 import { GROUPS } from "./settings";
 import { STATUSES, type OrderStatus, type State } from "./shared";
 import { markPaid, setOrderStatus } from "./store";
@@ -21,16 +23,45 @@ const imageList = (form: FormData, key: string): string[] => {
 };
 
 export async function signIn(_: State, form: FormData): Promise<State> {
-  if (!passwordIsSet()) return { message: "Set ADMIN_PASSWORD (at least 10 characters) in .env.local, then restart the site." };
   if (!(await allow(`login:${await clientIp()}`, 8, 15 * 60_000))) return { message: "Too many attempts. Wait 15 minutes and try again." };
-  if (!checkPassword(String(form.get("password") ?? ""))) return { message: "That password is not correct." };
-  await startSession();
+  const email = str(form, "email").toLowerCase();
+  const password = String(form.get("password") ?? "");
+  if (!email || !password) return { message: "Enter your email and password." };
+  const auth = (await supabase()).auth;
+  const { data, error } = await auth.signInWithPassword({ email, password });
+  if (error || !data.user) return { message: "That email or password is not correct." };
+  if (!isAdminEmail(data.user.email)) {
+    await auth.signOut();
+    return { message: "That account does not have access to the admin." };
+  }
   redirect("/admin");
 }
 
 export async function signOut() {
-  await endSession();
+  await (await supabase()).auth.signOut();
   redirect("/admin/login");
+}
+
+/** Sends a reset link. Says the same thing whether or not the address has an account. */
+export async function sendReset(_: State, form: FormData): Promise<State> {
+  const email = str(form, "email").toLowerCase();
+  if (!z.email().safeParse(email).success) return { message: "Enter the email address you sign in with." };
+  if (!(await allow(`reset:${await clientIp()}`, 3, 60 * 60_000))) return { message: "Too many requests. Wait an hour and try again." };
+  if (isAdminEmail(email)) {
+    const { error } = await (await supabase()).auth.resetPasswordForEmail(email, { redirectTo: `${siteUrl()}/auth/callback?next=/admin/password` });
+    if (error) console.error("Password reset email:", error.message);
+  }
+  return { ok: true, message: "If that address has access, a link to set a new password is on its way. Open it on this device." };
+}
+
+export async function setPassword(_: State, form: FormData): Promise<State> {
+  await requireAdmin();
+  const password = String(form.get("password") ?? "");
+  if (password.length < 10) return { message: "Use at least 10 characters.", errors: { password: "At least 10 characters" } };
+  if (password !== String(form.get("again") ?? "")) return { message: "The two passwords do not match.", errors: { again: "Does not match" } };
+  const { error } = await (await supabase()).auth.updateUser({ password });
+  if (error) return { message: error.message };
+  return { ok: true, message: "Your new password is saved." };
 }
 
 /* Products */
@@ -121,7 +152,7 @@ export async function updateOrder(_: State, form: FormData): Promise<State> {
   if (!order.paid_at && form.has("delivery")) {
     if (fee && !/^\d{1,8}$/.test(fee)) return { message: "Enter the delivery fee as a number.", errors: { delivery: "Numbers only" } };
     const delivery = fee ? Number(fee) : null;
-    await run("UPDATE orders SET delivery = ?, total = MAX(0, subtotal + ?) WHERE id = ? AND paid_at IS NULL", [delivery, delivery ?? 0, id]);
+    await run("UPDATE orders SET delivery = ?, total = GREATEST(0, subtotal + ?) WHERE id = ? AND paid_at IS NULL", [delivery, delivery ?? 0, id]);
   }
   if (status !== order.status) await setOrderStatus(id, status as OrderStatus);
   refresh();
@@ -140,7 +171,8 @@ export async function setBooking(id: number, status: string) {
   await requireAdmin();
   const next = z.enum(["new", "confirmed", "done", "cancelled"]).parse(status);
   // OR IGNORE: a cancelled booking cannot be reopened if its time has since been taken.
-  await run("UPDATE OR IGNORE bookings SET status = ? WHERE id = ?", [next, id]);
+  // Reopening a cancelled booking is skipped if someone else has since taken that time.
+  await run("UPDATE bookings SET status = ? WHERE id = ?", [next, id]).catch((error) => { if (!isDuplicate(error)) throw error; });
   refresh();
 }
 

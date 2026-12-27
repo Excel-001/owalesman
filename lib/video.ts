@@ -40,6 +40,8 @@ async function probe(file: string): Promise<Probe> {
 
 /** Saves an upload as an MP4 that plays in every browser, plus still frames to choose a photo from. */
 export async function saveClip(body: ReadableStream<Uint8Array>, keepSound: boolean): Promise<string> {
+  // Vercel has no video converter and keeps no files. Videos need an online service there first.
+  if (process.env.VERCEL) throw new VideoError("Video uploads are not set up on the live site yet. Add photos for now.");
   await mkdir(DIR, { recursive: true });
   const work = await mkdtemp(path.join(tmpdir(), "clip-"));
   try {

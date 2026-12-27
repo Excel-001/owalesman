@@ -1,4 +1,4 @@
-import type { InStatement } from "@libsql/client";
+export type Statement = { sql: string; args?: (string | number)[] };
 
 // Starter content. Runs once, when the database is first created. After that everything is edited in /admin.
 // Names and prices here are placeholders until the real ones are entered.
@@ -52,11 +52,11 @@ const SLIDES: [string, string, string, string, string][] = [
   ["Tops", "Mint Print Top", "Light native wear for warm days", "/shop/mint-print-top", "/hero/4932.webp"],
 ];
 
-export function seed(): InStatement[] {
+export function seed(): Statement[] {
   const now = new Date().toISOString();
-  const out: InStatement[] = [
-    `INSERT INTO categories (id, slug, name, sort) VALUES (1, 'matching-sets', 'Matching Sets', 1), (2, 'tops', 'Tops', 2)`,
-    `INSERT INTO collections (id, slug, name, show_home, sort) VALUES (1, 'in-colour', 'In Colour', 1, 1), (2, 'black-and-white', 'Black & White', 1, 2)`,
+  const out: Statement[] = [
+    { sql: `INSERT INTO categories (id, slug, name, sort) VALUES (1, 'matching-sets', 'Matching Sets', 1), (2, 'tops', 'Tops', 2)` },
+    { sql: `INSERT INTO collections (id, slug, name, show_home, sort) VALUES (1, 'in-colour', 'In Colour', 1, 1), (2, 'black-and-white', 'Black & White', 1, 2)` },
   ];
   PRODUCTS.forEach(([slug, name, price, category, collection, isNew, images, short, description], i) =>
     out.push({
