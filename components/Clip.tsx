@@ -46,3 +46,43 @@ export function Clip({ id, poster, name, sizes, eager }: { id: string; poster?: 
     </div>
   );
 }
+
+/**
+ * A "Watch the video" button that opens the product's video full screen, from the start, with sound when the clip has it.
+ * Pressing play is a clear choice, so sound is allowed here, unlike the silent clips that play by themselves.
+ */
+export function WatchVideo({ id, poster, name, compact }: { id: string; poster?: string; name: string; compact?: boolean }) {
+  const box = useRef<HTMLDialogElement>(null);
+  const video = useRef<HTMLVideoElement>(null);
+  const [open, setOpen] = useState(false);
+
+  function show() {
+    setOpen(true);
+    box.current?.showModal();
+  }
+
+  function closed() {
+    setOpen(false);
+    const el = video.current;
+    if (el) { el.pause(); el.currentTime = 0; }
+  }
+
+  return (
+    <>
+      <button type="button" className={compact ? "watch-pill" : "watch"} onClick={show} aria-haspopup="dialog">
+        {!compact && <span className="watch-shot">{poster && <Image src={poster} alt="" fill sizes="64px" />}<Icon name="play" size={18} fill /></span>}
+        {compact && <Icon name="play" size={15} fill />}
+        <span>{compact ? "Watch video" : <><b>Watch the video</b><small>See the {name} in motion</small></>}</span>
+      </button>
+      <dialog ref={box} className="theatre" aria-label={`Video of the ${name}`} onClose={closed} onClick={(e) => e.target === e.currentTarget && box.current?.close()}>
+        {open && (
+          <video
+            ref={video} src={`/videos/${id}`} poster={poster} controls autoPlay playsInline loop muted={!clipHasSound(id)}
+            controlsList="nodownload noplaybackrate" disablePictureInPicture
+          />
+        )}
+        <button type="button" className="icon-btn" aria-label="Close video" onClick={() => box.current?.close()}><Icon name="close" /></button>
+      </dialog>
+    </>
+  );
+}

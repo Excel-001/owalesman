@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Row } from "@/components/blocks";
 import { Icon } from "@/components/icons";
+import { WatchVideo } from "@/components/Clip";
 import { BuyBox, Gallery } from "@/components/product";
 import { ldJson, siteUrl } from "@/lib/seo";
 import { getSettings, whatsappLink } from "@/lib/settings";
@@ -40,6 +41,7 @@ export default async function ProductPage({ params }: Props) {
           <h1>{p.name}</h1>
           <p className="price">{naira(p.price)}</p>
           <p className="muted">{p.short}</p>
+          {p.video && <WatchVideo id={p.video} poster={p.images[0]} name={p.name} />}
           <BuyBox key={p.id} p={p} whatsapp={s.whatsapp} />
           <dl className="specs">
             {p.category && <><dt>Category</dt><dd><Link href={`/shop?category=${p.category_slug}`}>{p.category}</Link></dd></>}

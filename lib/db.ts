@@ -1,4 +1,5 @@
 import "server-only";
+import { createHash } from "node:crypto";
 import postgres from "postgres";
 import { seed } from "./seed";
 
@@ -69,22 +70,36 @@ function numbered(sql: string) {
   return sql.replace(/\?/g, () => `$${++n}`);
 }
 
+// Changes whenever the statements above change, which is what makes a server run them again.
+const VERSION = createHash("sha256").update([...SCHEMA, ...LOCK].join(";")).digest("hex").slice(0, 16);
+
+async function isReady(sql: Sql | postgres.TransactionSql) {
+  const [found] = await sql.unsafe("SELECT to_regclass('public.settings') IS NOT NULL AS yes");
+  return found.yes && (await sql.unsafe("SELECT 1 FROM settings WHERE key = '_schema' AND value = $1", [VERSION])).length > 0;
+}
+
 async function open(): Promise<Sql> {
   const sql = connect();
-  for (const statement of [...SCHEMA, ...LOCK]) await sql.unsafe(statement);
-  const seeded = async () => (await sql.unsafe("SELECT 1 FROM settings WHERE key = '_seeded'")).length > 0;
-  if (!(await seeded())) {
-    // One transaction: the marker's primary key stops a second seeding if two servers start together.
+  try {
+    if (await isReady(sql)) return sql;
     await sql.begin(async (tx) => {
-      await tx.unsafe("INSERT INTO settings (key, value) VALUES ('_seeded', '1')");
-      for (const s of seed()) await tx.unsafe(numbered(s.sql), (s.args ?? []) as never[]);
-      // The starting categories and collections have fixed numbers, so new ones must count on from there.
-      for (const t of ["categories", "collections"]) await tx.unsafe(`SELECT setval(pg_get_serial_sequence('${t}', 'id'), (SELECT MAX(id) FROM ${t}))`);
-    }).catch(async (error) => {
-      if (!(await seeded())) throw error;
+      // Servers often start together, and Postgres refuses the same table change from two at once. The rest wait here.
+      await tx.unsafe("SELECT pg_advisory_xact_lock(727001)");
+      if (await isReady(tx)) return;
+      for (const statement of [...SCHEMA, ...LOCK]) await tx.unsafe(statement);
+      if (!(await tx.unsafe("SELECT 1 FROM settings WHERE key = '_seeded'")).length) {
+        await tx.unsafe("INSERT INTO settings (key, value) VALUES ('_seeded', '1')");
+        for (const s of seed()) await tx.unsafe(numbered(s.sql), (s.args ?? []) as never[]);
+        // The starting categories and collections have fixed numbers, so new ones must count on from there.
+        for (const t of ["categories", "collections"]) await tx.unsafe(`SELECT setval(pg_get_serial_sequence('${t}', 'id'), (SELECT MAX(id) FROM ${t}))`);
+      }
+      await tx.unsafe("INSERT INTO settings (key, value) VALUES ('_schema', $1) ON CONFLICT (key) DO UPDATE SET value = excluded.value", [VERSION]);
     });
+    return sql;
+  } catch (error) {
+    await sql.end({ timeout: 1 }).catch(() => {});
+    throw error;
   }
-  return sql;
 }
 
 const g = globalThis as unknown as { __db?: Promise<Sql> };

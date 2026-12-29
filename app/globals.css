@@ -243,6 +243,21 @@ select { appearance: none; background: #fff url("data:image/svg+xml,%3Csvg xmlns
 .clips { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 3 * var(--gap)) / 4); gap: var(--gap); justify-content: safe center; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 8px; }
 .clips article { scroll-snap-align: start; }
 .clips .clip { height: auto; aspect-ratio: 9 / 16; }
+/* "Watch the video" on the product page, and the full-screen player it opens. */
+.watch { display: flex; align-items: center; gap: 14px; width: 100%; margin-top: 22px; padding: 10px 18px 10px 10px; border: 1px solid var(--line, #e5e5e5); text-align: left; transition: border-color .2s; }
+.watch:hover { border-color: var(--ink); }
+.watch-shot { position: relative; flex: none; display: grid; place-items: center; width: 52px; aspect-ratio: 4 / 5; overflow: hidden; background: var(--stage); color: #fff; }
+.watch-shot img { object-fit: cover; filter: brightness(.7); }
+.watch-shot svg { position: relative; }
+.watch b { display: block; font-weight: 500; }
+.watch small { display: block; margin-top: 2px; color: var(--muted); font-size: 14px; font-weight: 300; }
+.watch-pill { position: absolute; left: 14px; bottom: 14px; display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px; background: rgb(20 20 20 / .7); color: #fff; font-size: 14px; font-weight: 500; backdrop-filter: blur(6px); }
+.watch-pill:hover { background: rgb(20 20 20 / .85); }
+.theatre { width: 100vw; max-width: none; height: 100dvh; max-height: none; background: #000; }
+.theatre::backdrop { background: #000; }
+.theatre video { display: block; width: 100%; height: 100%; object-fit: contain; }
+.theatre .icon-btn { position: absolute; top: max(14px, env(safe-area-inset-top)); right: 14px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: rgb(255 255 255 / .15); color: #fff; }
+.has-video { position: absolute; right: 12px; bottom: 12px; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: rgb(20 20 20 / .6); color: #fff; }
 .clips .clip video { object-fit: cover; }
 .clips h3 { margin-top: 14px; font-size: 16px; font-weight: 400; line-height: 1.4; }
 .lightbox { width: 100vw; height: 100dvh; max-width: none; max-height: none; background: #fff; cursor: zoom-out; }

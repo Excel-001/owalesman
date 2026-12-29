@@ -25,6 +25,7 @@ export function ProductCard({ p, sizes = "(max-width: 767px) 50vw, 270px" }: { p
           {p.images[0] && <Image src={p.images[0]} alt={p.name} fill sizes={sizes} />}
           {p.images[1] && <Image src={p.images[1]} alt="" fill sizes={sizes} className="alt" />}
           {p.status === "sold_out" && <span className="tag">Sold out</span>}
+          {p.video && <span className="has-video" aria-label="Has a video"><Icon name="play" size={13} fill /></span>}
         </div>
         <p className="cat">{p.category}</p>
         <h3>{p.name}</h3>

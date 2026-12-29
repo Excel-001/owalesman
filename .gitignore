@@ -8,6 +8,7 @@ next-env.d.ts
 .DS_Store
 # Full-size originals; web versions live in public/
 /IMG_*.JPG
+/IMG_*.MP4
 
 # Private notes, kept off GitHub
 /DESIGN-REFERENCE.md

@@ -1,13 +1,14 @@
 # O'walesman launch checklist
 
-Last updated 27 December 2026. The site deploys to Vercel from `main`, but it is not launched: the content below is still placeholder.
+Last updated 29 December 2026. The site deploys to Vercel from `main`, but it is not launched: the content below is still placeholder.
 
 ## Placeholder content that must be replaced or approved
 
 Everything here is editable in `/admin`.
 
 - [ ] 8 product names and prices (made up). When done, tick "Product names and prices are confirmed" in Settings, Payment and delivery. Prices stay out of Google's product data until then.
-- [ ] Product descriptions, including fabric and care (written from the photos)
+- [ ] 12 more products made from the client's videos on 29 December 2026: names, prices (₦95,000 to ₦125,000), category, sizes and descriptions are all placeholders written from what the videos show. Their photos are still frames from the videos. Plum Pinstripe Set, Mustard Long Kaftan Set, Cocoa Pinstripe Set, Navy Pinstripe Kaftan, Royal Blue Set, Powder Blue Set, Bottle Green Set, Seafoam Set, Sage Flap Pocket Set, Onyx Textured Kaftan Set, Cream Pinstripe Kaftan Set, Sand Stitch Set
+- [ ] Product descriptions, including fabric and care (written from the photos and videos)
 - [ ] Size chart numbers (these are in the code: `app/(site)/size-guide/page.tsx`)
 - [ ] About page text
 - [ ] FAQs
@@ -40,17 +41,19 @@ Everything here is editable in `/admin`.
 - WhatsApp orders sent straight from a product page are not saved in `/admin`
 - Admin sign-in is by email through Supabase, but everyone listed has full access. There are no separate owner, manager or tailor roles
 - No AI style assistant
-- Product videos work on this computer only. They are converted with ffmpeg and kept in `data/videos`
+- Product videos are stored in Cloudflare R2 (client's account) once the `R2_` settings are filled in; until then on this computer in `data/videos`. Converting still needs ffmpeg, so new videos are added from the admin on a computer that has it
 - No bot check such as Turnstile (forms have a hidden trap field and a limit on attempts)
 - No IndexNow
 
 ## Before going live
 
-- [ ] Move product videos to online storage such as Cloudinary, in an account the client owns. The code to change is `lib/video.ts`
+- [ ] R2: create the bucket, connect `videos.owalesman.com` to it, make an API token, and put the five `R2_` settings in `.env.local` and Vercel. Then upload the 12 converted client clips with `scripts/upload-videos.mjs`
 - [ ] Domain and all accounts owned by the client, with two-factor sign-in
-- [ ] Set `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `DATABASE_URL`, `ADMIN_EMAILS` and `SITE_URL` on the host
+- [x] Set `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `DATABASE_URL`, `ADMIN_EMAILS` and `SITE_URL` on the host
 - [ ] Supabase email templates: in "Invite user" and "Reset password", make the link `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=invite` (use `type=recovery` for reset)
-- [ ] Supabase: turn off new sign-ups, set the Site URL and redirect URLs to the live address, and connect a real email service for password resets
+- [x] Supabase: set the Site URL and redirect URLs to the live address (change them again when the real domain is connected)
+- [ ] Supabase: turn off new sign-ups (still open when checked on 28 December 2026)
+- [ ] Supabase: connect a real email service for password resets
 - [ ] SPF, DKIM and DMARC records, domain lock and DNSSEC
 - [ ] Email forwarding for the public address
 

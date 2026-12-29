@@ -7,11 +7,12 @@ export type Product = {
   best_seller: number; new_arrival: number; status: "active" | "sold_out" | "draft"; sort: number;
 };
 
-export type Card = Pick<Product, "id" | "slug" | "name" | "price" | "category" | "images" | "status">;
+export type Card = Pick<Product, "id" | "slug" | "name" | "price" | "category" | "images" | "status" | "video">;
 
 /** Limits for product videos, checked in the browser and again on the server. */
 export const CLIP_SECONDS = 90;
-export const CLIP_MB = 100;
+// Big enough for 20 seconds of iPhone 4K. Only the small converted copy is kept.
+export const CLIP_MB = 250;
 export const isClip = (v: string) => /^[a-z0-9]{16}(-sound)?$/.test(v);
 export const clipHasSound = (id: string) => id.endsWith("-sound");
 

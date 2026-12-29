@@ -6,7 +6,7 @@ import { useRef, useState } from "react";
 import { MEASUREMENTS, itemText, waLink, type Product } from "@/lib/shared";
 import { addToBag } from "./bag";
 import { Heart } from "./cards";
-import { Clip } from "./Clip";
+import { Clip, WatchVideo } from "./Clip";
 import { Icon } from "./icons";
 
 export function Gallery({ images, video, name }: { images: string[]; video: string; name: string }) {
@@ -33,6 +33,7 @@ export function Gallery({ images, video, name }: { images: string[]; video: stri
         {watching ? <Clip id={video} poster={images[0]} name={name} sizes="(max-width: 991px) 100vw, 540px" eager /> : <button className="zoom" aria-label="Enlarge photo" onClick={() => zoom.current?.showModal()}>
           <Image src={items[at]} alt={`${name}, photo ${photo}`} fill sizes="(max-width: 991px) 100vw, 540px" preload={at === 0} />
         </button>}
+        {video && !watching && <WatchVideo id={video} poster={images[0]} name={name} compact />}
         {items.length > 1 && (
           <>
             <button className="round prev" aria-label="Previous" onClick={() => go(at - 1)}><Icon name="left" size={18} /></button>
