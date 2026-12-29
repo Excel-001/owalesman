@@ -20,7 +20,7 @@ const r2 = () => ({
   bucket: process.env.R2_BUCKET ?? "",
   site: (process.env.R2_PUBLIC_URL ?? "").replace(/\/$/, ""),
 });
-const usesR2 = () => Object.values(r2()).every(Boolean);
+export const usesR2 = () => Object.values(r2()).every(Boolean);
 export const usesBucket = () => usesR2() || Boolean(supabaseUrl() && secret());
 
 // R2 speaks the same language as Amazon S3. The keys stay on the server.

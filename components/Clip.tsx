@@ -5,31 +5,59 @@ import { useEffect, useRef, useState } from "react";
 import { clipHasSound } from "@/lib/shared";
 import { Icon } from "./icons";
 
-/** A product video. Plays silently while it is on screen and stops when it is not. */
+// Only one video plays at a time. Several at once split a phone's connection and every one of them stutters.
+type Entry = { el: HTMLVideoElement; ratio: number; held: boolean };
+const clips = new Set<Entry>();
+let chosen: Entry | null = null; // the one the person pressed play on
+let theatre = false; // the full-screen player is open
+
+function pick() {
+  let best: Entry | null = chosen && chosen.ratio > 0 ? chosen : null;
+  if (!best) for (const c of clips) if (c.ratio >= 0.4 && !c.held && (!best || c.ratio > best.ratio + 0.05)) best = c;
+  if (theatre) best = null;
+  for (const c of clips) if (c !== best && !c.el.paused) c.el.pause();
+  if (best?.el.paused) best.el.play().catch(() => {});
+}
+
+/** A product video. Plays silently while it is the most visible one on screen and stops when it is not. */
 export function Clip({ id, poster, name, sizes, eager }: { id: string; poster?: string; name: string; sizes: string; eager?: boolean }) {
   const video = useRef<HTMLVideoElement>(null);
-  // Set when the person presses pause, so scrolling does not start it again.
-  const held = useRef(false);
+  const entry = useRef<Entry | null>(null);
   const [playing, setPlaying] = useState(false);
   const [started, setStarted] = useState(false);
   const [muted, setMuted] = useState(true);
 
   useEffect(() => {
     const el = video.current!;
-    held.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const watch = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) el.pause();
-      else if (!held.current) el.play().catch(() => {});
-    }, { threshold: 0.4 });
+    // Set when the person presses pause, so scrolling does not start it again.
+    const me: Entry = { el, ratio: 0, held: window.matchMedia("(prefers-reduced-motion: reduce)").matches };
+    entry.current = me;
+    clips.add(me);
+    const watch = new IntersectionObserver(([e]) => {
+      me.ratio = e.isIntersecting ? e.intersectionRatio : 0;
+      if (chosen === me && !me.ratio) chosen = null;
+      pick();
+    }, { threshold: [0, 0.4, 0.6, 0.8, 1] });
     watch.observe(el);
-    return () => { watch.disconnect(); el.pause(); };
+    return () => {
+      watch.disconnect();
+      clips.delete(me);
+      if (chosen === me) chosen = null;
+      el.pause();
+    };
   }, []);
 
   function toggle() {
-    const el = video.current!;
-    held.current = !el.paused;
-    if (el.paused) el.play().catch(() => {});
-    else el.pause();
+    const me = entry.current!;
+    if (me.el.paused) {
+      me.held = false;
+      chosen = me;
+    } else {
+      me.held = true;
+      if (chosen === me) chosen = null;
+      me.el.pause();
+    }
+    pick();
   }
 
   return (
@@ -57,11 +85,15 @@ export function WatchVideo({ id, poster, name, compact }: { id: string; poster?:
   const [open, setOpen] = useState(false);
 
   function show() {
+    theatre = true;
+    pick();
     setOpen(true);
     box.current?.showModal();
   }
 
   function closed() {
+    theatre = false;
+    pick();
     setOpen(false);
     const el = video.current;
     if (el) { el.pause(); el.currentTime = 0; }

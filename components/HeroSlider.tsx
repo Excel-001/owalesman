@@ -17,7 +17,7 @@ export function HeroSlider({ slides }: { slides: Slide[] }) {
       onKeyDown={(e) => { if (e.key === "ArrowLeft") go(at - 1); if (e.key === "ArrowRight") go(at + 1); }}>
       {slides.map((s, i) => (
         <div key={s.id} className="slide" data-active={i === at} inert={i !== at} aria-roledescription="slide" aria-label={`${i + 1} of ${slides.length}`}>
-          <div className={`stage ${s.image.endsWith("-photo") ? "full" : ""}`}>
+          <div className={`stage ${/-photo(\.webp)?$/.test(s.image) ? "full" : ""}`}>
             {/* Already sized and compressed. eslint-disable-next-line @next/next/no-img-element */}
             <img src={s.image} alt={s.title} fetchPriority={i === 0 ? "high" : "low"} />
           </div>

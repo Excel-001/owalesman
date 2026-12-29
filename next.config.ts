@@ -1,10 +1,16 @@
 import type { NextConfig } from "next";
 
+// Photos uploaded in the admin are kept in Cloudflare R2 and served from this address.
+const photos = process.env.R2_PUBLIC_URL ? new URL(process.env.R2_PUBLIC_URL) : null;
+
 const config: NextConfig = {
   serverExternalPackages: ["sharp"],
   turbopack: { root: __dirname },
   images: {
     localPatterns: [{ pathname: "/products/**" }, { pathname: "/hero/**" }, { pathname: "/media/**" }],
+    remotePatterns: photos ? [{ protocol: "https", hostname: photos.hostname, pathname: "/photos/**" }] : [],
+    // Resized copies are kept for a month. Every photo has a new address, so none goes stale.
+    minimumCacheTTL: 2_678_400,
   },
   async headers() {
     return [

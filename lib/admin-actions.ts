@@ -17,7 +17,8 @@ const flag = (form: FormData, key: string) => (form.get(key) ? 1 : 0);
 const num = (form: FormData, key: string) => Number.parseInt(str(form, key), 10) || 0;
 const slugify = (s: string) => s.normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 80);
 const refresh = () => revalidatePath("/", "layout");
-const isImage = (v: string) => /^\/(products|hero|media)\/[\w.-]+$/.test(v);
+const photoBase = (process.env.R2_PUBLIC_URL ?? "").replace(/\/$/, "");
+const isImage = (v: string) => /^\/(products|hero|media)\/[\w.-]+$/.test(v) || (Boolean(photoBase) && v.startsWith(`${photoBase}/photos/`) && /^[\w-]+(\.webp)?$/.test(v.slice(photoBase.length + 8)));
 const imageList = (form: FormData, key: string): string[] => {
   try { return (JSON.parse(str(form, key) || "[]") as unknown[]).filter((v): v is string => typeof v === "string" && isImage(v)); } catch { return []; }
 };
