@@ -9,6 +9,7 @@ next-env.d.ts
 # Full-size originals; web versions live in public/
 /IMG_*.JPG
 /IMG_*.MP4
+/IMG_*.PNG
 
 # Private notes, kept off GitHub
 /DESIGN-REFERENCE.md

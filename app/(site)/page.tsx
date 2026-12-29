@@ -6,8 +6,8 @@ import { all } from "@/lib/db";
 import { getSettings } from "@/lib/settings";
 import { collections, products } from "@/lib/store";
 
-// Cut-outs made for the starting collections. Any other collection shows its first product photo.
-const CUTOUTS: Record<string, string> = { "in-colour": "/hero/4932.webp", "black-and-white": "/hero/tile-noir.webp" };
+// Chosen photos for the starting collections. Any other collection shows its first product photo.
+const COVERS: Record<string, string> = { "in-colour": "/hero/4932.webp", "black-and-white": "/hero/tile-noir.webp" };
 
 export default async function Home() {
   const [s, slides, best, fresh, clips, cols, faqs] = await Promise.all([
@@ -34,8 +34,8 @@ export default async function Home() {
 
       <section className="wrap section tiles" aria-label="Collections">
         {shown.slice(0, 2).map((c, i) => (
-          <Link key={c.id} className="tile" href={`/shop?collection=${c.slug}`}>
-            <img src={CUTOUTS[c.slug] ?? rows[i][0].images[0]} className={CUTOUTS[c.slug] ? undefined : "photo"} alt="" loading="lazy" />
+          <Link key={c.id} className="tile cover" href={`/shop?collection=${c.slug}`}>
+            <img src={COVERS[c.slug] ?? rows[i][0].images[0]} alt="" loading="lazy" />
             <h2>{c.name}</h2><span className="line-link">Shop now</span>
           </Link>
         ))}

@@ -72,8 +72,8 @@ summary::-webkit-details-marker { display: none; }
 .logo img { height: 46px; width: auto; max-width: 170px; object-fit: contain; }
 .vector { display: inline-flex; align-items: center; color: var(--logo); }
 .vector svg { display: block; height: 92px; width: auto; }
-.vector.row { gap: 11px; }
-.vector.row svg { height: 24px; }
+.vector.row { gap: 12px; }
+.vector.row svg { height: 17px; }
 .vector.row svg:first-child { height: 40px; }
 .vector.on-dark, body:has(.page-hero) .header .vector { color: var(--logo-light); }
 .logo-light { display: none; }
@@ -397,7 +397,6 @@ thead th { font-size: 14px; font-weight: 500; color: var(--muted); white-space: 
   .tile { padding: 22px; }
   .tile > :not(img) { max-width: 200px; }
   .tile:nth-child(2) > :not(img) { max-width: 130px; }
-  .tile:nth-child(2) img:not(.photo) { height: 84%; right: -8%; }
   .masonry { columns: 2; }
   .newsletter .wrap, .story, .values { grid-template-columns: 1fr; }
   .cols { grid-template-columns: 1fr 1fr; }
@@ -429,10 +428,15 @@ thead th { font-size: 14px; font-weight: 500; color: var(--muted); white-space: 
 .guide h2 { font-size: 28px; margin-bottom: 8px; }
 .guide .muted { margin-bottom: 18px; }
 .stage.full { padding: 0; }
-.stage.full img { width: 100%; max-width: none; object-fit: cover; object-position: center; }
-.tile img.photo { top: 0; right: 0; width: 50%; height: 100%; object-fit: cover; }
+.stage.full img { width: 100%; max-width: none; object-fit: cover; object-position: 50% 22%; }
+/* Collection tiles show the whole photo, with a soft fade so the white title stays readable. */
+.tile.cover { color: #fff; background: #222; }
+.tile.cover img { inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; transform-origin: center; }
+.tile.cover::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgb(0 0 0 / .62), rgb(0 0 0 / .18) 45%, rgb(0 0 0 / 0) 70%); }
+.tile.cover > :not(img) { z-index: 1; }
 .buy .btn svg, .panel .btn svg { flex: none; }
 @media (max-width: 1023px) {
-  .vector.row svg { height: 20px; }
-  .vector.row svg:first-child { display: none; }
+  .vector.row { gap: 9px; }
+  .vector.row svg { height: 13px; }
+  .vector.row svg:first-child { display: block; height: 30px; }
 }
