@@ -1,18 +1,21 @@
-// Service worker for the installable app. Kept deliberately small.
+// Service worker for the installable admin app. It only runs on /admin pages. Kept deliberately small.
 //
 // It stores only files that never change once published: the hashed scripts, styles and fonts in
-// /_next/static, and the app icons. Pages are never stored, so prices and stock are always live.
-// If a page cannot load because the phone is offline, a plain "you are offline" page is shown.
+// /_next/static, and the app icons. Admin pages are never stored, so what they show is always live
+// and nothing private is kept on the phone. If a page cannot load offline, a plain offline page is shown.
 //
 // Left completely alone: other sites (photos and videos on R2, Supabase), anything that is not a GET
-// (orders, server actions, sign-in), and /admin, /api, /auth, /media and /videos.
+// (saving, uploads, sign-in), and /api, /auth, /media and /videos.
+//
+// An earlier version ran on the whole shop. A copy of it still on a phone updates to this file
+// and, seeing it is not limited to /admin, removes itself.
 // Change VERSION to clear what older versions stored.
 
-const VERSION = "v1";
+const VERSION = "v2";
 const CACHE = `owalesman-${VERSION}`;
 const OFFLINE = "/offline.html";
 const PRECACHE = [OFFLINE, "/icons/icon-192.png", "/icons/icon-512.png", "/icons/maskable-512.png"];
-const SKIP = ["/admin", "/api", "/auth", "/media", "/videos"];
+const SKIP = ["/api", "/auth", "/media", "/videos"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -23,7 +26,13 @@ self.addEventListener("install", (event) => {
   );
 });
 
+const STRAY = !new URL(self.registration.scope).pathname.startsWith("/admin");
+
 self.addEventListener("activate", (event) => {
+  if (STRAY) {
+    event.waitUntil(caches.keys().then((keys) => Promise.all(keys.map((key) => caches.delete(key)))).then(() => self.registration.unregister()));
+    return;
+  }
   event.waitUntil(
     caches
       .keys()
@@ -33,6 +42,7 @@ self.addEventListener("activate", (event) => {
 });
 
 self.addEventListener("fetch", (event) => {
+  if (STRAY) return;
   const request = event.request;
   if (request.method !== "GET" || request.headers.has("range")) return;
   const url = new URL(request.url);
