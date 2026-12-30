@@ -44,6 +44,7 @@ Everything here is editable in `/admin`.
 - Product videos are stored in Cloudflare R2 (client's account) once the `R2_` settings are filled in; until then on this computer in `data/videos`. Converting still needs ffmpeg, so new videos are added from the admin on a computer that has it
 - No bot check such as Turnstile (forms have a hidden trap field and a limit on attempts)
 - No IndexNow
+- Installable app (home screen): no push notifications, no "Install" button on the site (phones offer it themselves), and no iPhone start-up screen, so iPhones show a plain white screen for a moment when the app opens. Offline, it shows only a "You are offline" page: no shopping offline, so prices are never out of date
 
 ## Before going live
 
@@ -61,6 +62,7 @@ Everything here is editable in `/admin`.
 
 - [ ] Submit every form on a phone, find it in `/admin`, then remove the test entries
 - [ ] Tap the WhatsApp button on a real phone and check the number and message
+- [ ] Add the site to the home screen on an iPhone (Safari, Share, Add to Home Screen) and an Android phone (Chrome, Install app). Check the icon, that it opens full screen, and that the WhatsApp button and `/admin` sign-in still work inside it
 - [ ] Share a product link on WhatsApp and check the preview picture
 - [ ] Open `/admin` signed out and confirm it asks for the password
 - [ ] Google Search Console: add the domain and submit `/sitemap.xml`
