@@ -174,7 +174,7 @@ function OrderTable({ items }: { items: Order[] }) {
 }
 
 export async function Orders({ status }: { status?: string }) {
-  const now = status && status in STATUSES ? status : undefined;
+  const now = status && Object.hasOwn(STATUSES, status) ? status : undefined;
   const items = await orders(now);
   return (
     <>

@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { clientIp, isAdminEmail, requireAdmin } from "./auth";
+import { clientIp, isAdminEmail, isAdminUser, requireAdmin } from "./auth";
 import { siteUrl } from "./seo";
 import { supabase } from "./supabase";
 import { allow, isDuplicate, one, run } from "./db";
@@ -31,7 +31,7 @@ export async function signIn(_: State, form: FormData): Promise<State> {
   const auth = (await supabase()).auth;
   const { data, error } = await auth.signInWithPassword({ email, password });
   if (error || !data.user) return { message: "That email or password is not correct." };
-  if (!isAdminEmail(data.user.email)) {
+  if (!isAdminUser(data.user)) {
     await auth.signOut();
     return { message: "That account does not have access to the admin." };
   }
@@ -147,7 +147,7 @@ export async function updateOrder(_: State, form: FormData): Promise<State> {
     return { ok: true, message: "Note saved." };
   }
   const status = str(form, "status");
-  if (!(status in STATUSES)) return { message: "Choose a status." };
+  if (!Object.hasOwn(STATUSES, status)) return { message: "Choose a status." };
   await run("UPDATE orders SET admin_note = ? WHERE id = ?", [str(form, "admin_note"), id]);
   const fee = str(form, "delivery").replace(/[,\s₦]/g, "");
   if (!order.paid_at && form.has("delivery")) {

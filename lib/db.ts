@@ -37,6 +37,7 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS hits (key TEXT NOT NULL, at BIGINT NOT NULL)`,
   `CREATE INDEX IF NOT EXISTS hits_key ON hits(key, at)`,
+  `CREATE INDEX IF NOT EXISTS hits_at ON hits(at)`,
 ];
 const TABLES = ["categories", "collections", "products", "media", "orders", "bookings", "messages", "subscribers", "faqs", "slides", "settings", "hits"];
 
@@ -51,7 +52,12 @@ function connect(): Sql {
   // POSTGRES_URL is the name the Supabase integration on Vercel uses.
   const url = process.env.DATABASE_URL || process.env.POSTGRES_URL;
   if (!url?.startsWith("postgres")) throw new Error("DATABASE_URL is missing. Use the Supabase connection string (Transaction pooler). See .env.example.");
+  // Always encrypt the connection to Supabase. With DATABASE_CA (Supabase's certificate, from Database settings)
+  // the server's identity is checked too. Only a database on this computer may be reached without it.
+  const local = /@(localhost|127\.0\.0\.1)[:/]/.test(url);
+  const ca = process.env.DATABASE_CA?.replace(/\\n/g, "\n");
   return postgres(url, {
+    ssl: local ? false : ca ? { ca, rejectUnauthorized: true } : "require",
     // The transaction pooler, which suits Vercel, does not support prepared statements.
     prepare: false,
     // It also hangs or mixes up answers when a connection sends a query before the last one is answered.
@@ -133,8 +139,11 @@ export const isDuplicate = (error: unknown) => (error as { code?: string } | nul
 /** Allows `max` events per window. Returns false once the limit is passed. */
 export async function allow(key: string, max: number, windowMs: number): Promise<boolean> {
   const now = Date.now();
-  await run("DELETE FROM hits WHERE at < ?", [now - 86_400_000]);
-  await run("INSERT INTO hits (key, at) VALUES (?, ?)", [key, now]);
+  // Count first: a refused attempt is not stored, so a flood cannot keep growing the table.
   const row = await one<{ n: number }>("SELECT COUNT(*) AS n FROM hits WHERE key = ? AND at > ?", [key, now - windowMs]);
-  return (row?.n ?? 0) <= max;
+  if ((row?.n ?? 0) >= max) return false;
+  await run("INSERT INTO hits (key, at) VALUES (?, ?)", [key, now]);
+  // Clear day-old entries now and then, using the index on at, rather than on every request.
+  if (Math.random() < 0.05) await run("DELETE FROM hits WHERE at < ?", [now - 86_400_000]);
+  return true;
 }

@@ -49,10 +49,15 @@ export async function sendMessage(_: State, form: FormData): Promise<State> {
 /* Bookings */
 
 export async function freeTimes(date: string): Promise<string[]> {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(date))) return [];
+  // Only real calendar dates: 2027-02-31 would otherwise roll over to 3 March and dodge the one-booking-per-slot rule.
+  const noon = new Date(`${date}T12:00:00Z`);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(noon.getTime()) || noon.toISOString().slice(0, 10) !== date) return [];
+  // The same window the booking page offers: from tomorrow up to 35 days ahead (Nigeria time).
+  const last = new Date(new Date(`${today()}T12:00:00Z`).getTime() + 35 * 86_400_000).toISOString().slice(0, 10);
+  if (date <= today() || date > last) return [];
   const s = await getSettings();
-  const weekday = String(new Date(`${date}T12:00:00Z`).getUTCDay() || 7);
-  if (date <= today() || !list(s.booking_days).includes(weekday)) return [];
+  const weekday = String(noon.getUTCDay() || 7);
+  if (!list(s.booking_days).includes(weekday)) return [];
   const taken = new Set((await all<{ time: string }>("SELECT time FROM bookings WHERE date = ? AND status != 'cancelled'", [date])).map((r) => r.time));
   return list(s.booking_times).filter((t) => !taken.has(t));
 }

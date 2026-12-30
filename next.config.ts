@@ -7,8 +7,9 @@ const config: NextConfig = {
   serverExternalPackages: ["sharp"],
   turbopack: { root: __dirname },
   images: {
-    localPatterns: [{ pathname: "/products/**" }, { pathname: "/hero/**" }, { pathname: "/media/**" }],
-    remotePatterns: photos ? [{ protocol: "https", hostname: photos.hostname, pathname: "/photos/**" }] : [],
+    // search: "" refuses addresses with a ?query, so nobody can make the optimizer resize the same photo endlessly.
+    localPatterns: [{ pathname: "/products/**", search: "" }, { pathname: "/hero/**", search: "" }, { pathname: "/media/**", search: "" }],
+    remotePatterns: photos ? [{ protocol: "https", hostname: photos.hostname, pathname: "/photos/**", search: "" }] : [],
     // Resized copies are kept for a month. Every photo has a new address, so none goes stale.
     minimumCacheTTL: 2_678_400,
   },

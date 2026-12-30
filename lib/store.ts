@@ -29,7 +29,8 @@ export async function products(f: Filter = {}): Promise<Product[]> {
     where.push("(p.name LIKE ? ESCAPE '\\' OR p.short LIKE ? ESCAPE '\\' OR c.name LIKE ? ESCAPE '\\')");
     args.push(like, like, like);
   }
-  const order = SORTS[f.sort ?? ""] ?? "p.sort ASC, p.id ASC";
+  // Own keys only: ?sort=constructor must not reach the query.
+  const order = f.sort && Object.hasOwn(SORTS, f.sort) ? SORTS[f.sort] : "p.sort ASC, p.id ASC";
   const sql = `${PRODUCT} ${where.length ? `WHERE ${where.join(" AND ")}` : ""} ORDER BY ${order} ${f.limit ? `LIMIT ${Number(f.limit)}` : ""}`;
   return (await all<Raw>(sql, args)).map(parse);
 }

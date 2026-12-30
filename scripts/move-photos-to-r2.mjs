@@ -8,7 +8,7 @@ const e = process.env;
 for (const k of ["R2_ACCOUNT_ID", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY", "R2_BUCKET", "R2_PUBLIC_URL", "DATABASE_URL"]) if (!e[k]) throw new Error(`${k} is missing from .env.local`);
 const base = e.R2_PUBLIC_URL.replace(/\/$/, "");
 const r2 = new AwsClient({ accessKeyId: e.R2_ACCESS_KEY_ID, secretAccessKey: e.R2_SECRET_ACCESS_KEY, service: "s3", region: "auto" });
-const sql = postgres(e.DATABASE_URL, { prepare: false, max: 1 });
+const sql = postgres(e.DATABASE_URL, { prepare: false, max: 1, ssl: "require" });
 
 const rows = await sql`select id, mime, data from media`;
 for (const { id, mime, data } of rows) {
