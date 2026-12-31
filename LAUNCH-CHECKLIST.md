@@ -21,7 +21,8 @@ Everything here is editable in `/admin`.
 - [ ] Original logo file, if the designer has it (the current SVG was redrawn from a small image)
 - [ ] One sentence: "O'walesman is a ... in [city], specialised in ..."
 - [ ] Brand story: when it started and why
-- [ ] Exact address, checked against a document, and the Google Maps pin
+- [x] Address added (from the client: 55/57 Ayinde Akinmade St, Bolien Mall, Lekki, Eti-Osa, Lagos 106104)
+- [ ] Google Maps pin for the address
 - [ ] Opening hours for each day, and holidays
 - [ ] Public email, and a call number if it differs from WhatsApp
 - [ ] Links to social accounts that really exist
