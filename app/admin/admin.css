@@ -37,6 +37,8 @@
 .admin td img { object-fit: cover; }
 .admin td a { font-weight: 500; }
 .admin td a:hover { text-decoration: underline; }
+.admin td .btn.edit { min-height: 36px; padding: 6px 18px; font-weight: 600; white-space: nowrap; }
+.admin td .btn.edit:hover { text-decoration: none; }
 .pill { display: inline-block; padding: 3px 10px; background: #ececea; font-size: 13px; white-space: nowrap; }
 .pill.good { background: #e3f0e3; color: var(--ok); }
 .pill.warn { background: #faefd6; color: #74510a; }

@@ -63,11 +63,12 @@ export async function Products({ saved }: { saved: boolean }) {
       <Head title="Products"><Link className="btn" href="/admin/products/new">Add product</Link></Head>
       {saved && <p className="notice ok" role="status" style={{ marginBottom: 20 }}>Product added.</p>}
       <div className="table"><table>
-        <thead><tr><th>Photo</th><th>Name</th><th>Category</th><th>Price</th><th>Shown as</th><th>Status</th></tr></thead>
+        <thead><tr><th>Photo</th><th>Name</th><th><span className="sr">Edit</span></th><th>Category</th><th>Price</th><th>Shown as</th><th>Status</th></tr></thead>
         <tbody>{items.map((p) => (
           <tr key={p.id}>
             <td>{p.images[0] && <Image src={p.images[0]} alt="" width={48} height={60} />}</td>
             <td><Link href={`/admin/products/${p.id}`}>{p.name}</Link></td>
+            <td><Link className="btn outline edit" href={`/admin/products/${p.id}`} aria-label={`Edit ${p.name}`}>Edit</Link></td>
             <td>{p.category ?? "None"}</td><td>{naira(p.price)}</td>
             <td>{[p.new_arrival && "New arrival", p.best_seller && "Best seller"].filter(Boolean).join(", ")}</td>
             <td><Pill s={p.status === "active" ? "active" : p.status === "sold_out" ? "void" : ""}>{label[p.status]}</Pill></td>
