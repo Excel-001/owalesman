@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { PageHero } from "@/components/blocks";
 import { BookingForm } from "@/components/BookingForm";
-import { getSettings, list, whatsappLink } from "@/lib/settings";
+import { directions, getSettings, list, whatsappLink } from "@/lib/settings";
 import { today } from "@/lib/store";
 
 export const metadata: Metadata = { title: "Book a fitting", description: "Plan a bespoke piece, get measured or fit an order, in person or by video." };
@@ -26,6 +26,7 @@ export default async function Booking() {
             <li>Wear something close-fitting. For a video call, have a tape measure and someone to help.</li>
           </ol>
           {s.address && <p className="muted" style={{ whiteSpace: "pre-line" }}>{s.address}{s.hours && `\n${s.hours}`}</p>}
+          {s.address && <p><a className="under" href={directions(s)} target="_blank" rel="noopener noreferrer">Get directions</a></p>}
           {chat && <a className="btn outline" href={chat} target="_blank" rel="noopener noreferrer">Ask on WhatsApp</a>}
         </aside>
       </div>

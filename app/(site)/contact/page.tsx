@@ -3,7 +3,7 @@ import Link from "next/link";
 import { PageHero } from "@/components/blocks";
 import { ActionForm, Field, Submit, Trap } from "@/components/form";
 import { sendMessage } from "@/lib/actions";
-import { getSettings, whatsappLink } from "@/lib/settings";
+import { directions, getSettings, whatsappLink } from "@/lib/settings";
 
 export const metadata: Metadata = { title: "Contact us", description: "Ask about a piece, an order or something you would like made." };
 export default async function Contact() {
@@ -26,6 +26,7 @@ export default async function Contact() {
             {s.email && <a href={`mailto:${s.email}`}>{s.email}</a>}
             {s.phone && <a href={`tel:${s.phone.replace(/\s/g, "")}`}>{s.phone}</a>}
             {s.address && <span>{s.address}</span>}
+            {s.address && <a className="under" href={directions(s)} target="_blank" rel="noopener noreferrer">Get directions</a>}
             {s.hours && <span>{s.hours}</span>}
             <Link href="/booking" className="under">Book a session</Link>
           </div>

@@ -31,7 +31,7 @@ export const GROUPS: Group[] = [
       { key: "phone", label: "Phone", value: "" },
       { key: "whatsapp", label: "WhatsApp number", help: "With country code, for example 2348012345678. Orders are sent to this number.", value: "2348136501054" },
       { key: "address", label: "Showroom address", type: "area", help: "In-person fittings can be booked once this is filled in.", value: "55/57 Ayinde Akinmade St\nBolien Mall\nLekki, Eti-Osa\nLagos 106104" },
-      { key: "hours", label: "Opening hours", type: "area", value: "" },
+      { key: "hours", label: "Opening hours", type: "area", value: "Monday: 1pm – 6pm\nTuesday to Thursday: 9am – 6pm\nFriday: 9:30am – 6pm\nSaturday: 9am – 6pm\nSunday: Closed" },
       { key: "instagram", label: "Instagram link", value: "https://www.instagram.com/owales_man/" },
       { key: "tiktok", label: "TikTok link", value: "https://www.tiktok.com/@owales_man" },
       { key: "facebook", label: "Facebook link", value: "" },
@@ -104,4 +104,7 @@ export const getSettings = cache(async (): Promise<Record<string, string>> => {
 export const list = (value: string) => value.split(",").map((s) => s.trim()).filter(Boolean);
 export const amount = (value: string): number | null => (/^\d+$/.test(value.trim()) ? Number(value.trim()) : null);
 export const hasBank = (s: Record<string, string>) => Boolean(s.bank_name && s.bank_account_name && s.bank_account_number);
+/** A Google Maps link to the showroom, searched by brand and address so it finds the business listing. */
+export const directions = (s: Record<string, string>) =>
+  `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${s.brand.replace(/[’']/g, "")} ${s.address.replace(/\n/g, ", ")}`)}`;
 export const whatsappLink = (s: Record<string, string>, text?: string) => waLink(s.whatsapp, text);
